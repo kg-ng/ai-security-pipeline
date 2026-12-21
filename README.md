@@ -18,11 +18,13 @@ provider to be configured (it degrades gracefully to severity-based rules).
   picked from the project's lockfile, and normalizes results with a concrete fix
   version where one exists. Use `--omit-dev` to audit production dependencies only.
   If the audit cannot run (no lockfile, no network, unsupported Yarn 2+), the report
-  says so instead of looking clean.
+  says so instead of looking clean, as a high-severity finding (fail closed), so it
+  fails a `--fail-on high` gate.
 - **Secret scan** — lightweight pattern-based scan for common leaked credentials:
   AWS keys, private keys (PKCS#1/#8, OpenSSH, PGP), GitHub tokens (classic and
-  fine-grained), Slack, OpenAI, Anthropic, Stripe live keys, Google API keys, npm
-  tokens, JWTs, and generic API key assignments. Matched values are never echoed.
+  fine-grained), Slack tokens and webhook URLs, OpenAI (`sk-` and `sk-proj-`), Anthropic,
+  Stripe live keys, Google API keys, npm and PyPI tokens, JWTs, and generic API key
+  assignments. Matched values are never echoed.
 - **Code pattern scan** — original, in-house static analysis rules (not a
   wrapper around a third-party SAST tool) for risky JS/TS patterns: `eval()`
   / `new Function()`, command injection via interpolated or concatenated
@@ -93,7 +95,9 @@ on: [pull_request]
 
 jobs:
   ai-security-scan:
-    # Pin to a commit SHA (or tag), and pass the same ref as pipeline-ref.
+    # <sha> is a PLACEHOLDER: replace it with a real full 40-character commit SHA.
+    # Pin to a full commit SHA, never a branch such as @main, and pass the same SHA
+    # as pipeline-ref. See docs/workflow-hardening.md.
     uses: kg-ng/ai-security-pipeline/.github/workflows/security-scan.yml@<sha>
     permissions:
       contents: read
