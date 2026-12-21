@@ -45,8 +45,8 @@ function normalizeSeverity(raw: string): Severity {
 
 /**
  * A scan that could not run must not look like a clean scan. This surfaces the
- * failure in the report (medium: visible, but does not block unless the caller
- * lowers `--fail-on`), instead of returning an empty list that reads as "no findings".
+ * failure in the report as high severity (fail closed: it blocks when the caller sets
+ * `--fail-on high` or lower), instead of returning an empty list that reads as "no findings".
  */
 function auditUnavailable(reason: string, recommendation: string): Finding[] {
   return [
@@ -55,8 +55,8 @@ function auditUnavailable(reason: string, recommendation: string): Finding[] {
       source: "dependency-audit",
       ruleId: "dependency/audit-unavailable",
       title: "Dependency audit could not run",
-      description: `${reason} Vulnerable dependencies were NOT checked.`,
-      severity: "medium",
+      description: `${reason} Nothing was checked: vulnerable dependencies were NOT checked.`,
+      severity: "high",
       location: "package.json",
       file: "package.json",
       recommendation,

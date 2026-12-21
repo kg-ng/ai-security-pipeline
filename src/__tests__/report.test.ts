@@ -66,6 +66,26 @@ describe("renderMarkdownReport", () => {
     expect(row).toContain("&lt;img");
   });
 
+  it("neutralizes a hostile title and escapes a leading heading marker", () => {
+    const [row] = tableRows(
+      renderMarkdownReport(
+        [finding({ title: "# Heading @octocat <b>x</b> `code` ftp://evil.test", description: "# also heading" })],
+        "2026-01-01T00:00:00.000Z",
+      ),
+    );
+
+    expect(row).toContain("\\# Heading");
+    expect(row).toContain("<sub>\\# also heading");
+    expect(row).not.toMatch(/@[\w]|<b>|ftp:\/\/|(?<!\\)`/);
+  });
+
+  it("escapes a backslash before a pipe so it cannot cancel the pipe escape", () => {
+    const [row] = tableRows(renderMarkdownReport([finding({ location: "a\\|b.ts" })], "2026-01-01T00:00:00.000Z"));
+
+    // Input a\|b: backslash escaped to \\, pipe escaped to \| (three backslashes before the pipe).
+    expect(row).toContain("a\\\\\\|b.ts");
+  });
+
   it("says how findings were triaged and how many were suppressed", () => {
     const report = renderMarkdownReport(
       [finding({ id: "a", triagedBy: "llm" }), finding({ id: "b", triagedBy: "rules" })],

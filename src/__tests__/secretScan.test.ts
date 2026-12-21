@@ -53,6 +53,39 @@ describe("runSecretScan", () => {
     );
   });
 
+  // Split literals: this file must not match its own scan.
+  const keyCases: Array<[string, string]> = [
+    ["Anthropic API Key", "sk-" + "ant-" + "api03-" + "A".repeat(90)],
+    ["OpenAI API Key", "sk-" + "proj-" + "a1_".repeat(20)],
+    ["OpenAI API Key", "sk-" + "a1".repeat(24)],
+    ["Google API Key", "AI" + "za" + "B".repeat(35)],
+    ["Stripe Live Secret Key", "sk" + "_live_" + "c".repeat(24)],
+    ["npm Access Token", "npm" + "_" + "d".repeat(36)],
+    ["PyPI Token", "pypi-" + "AgEIcHlwaS5vcmc" + "e".repeat(60)],
+    ["Slack Webhook URL", "https://hooks." + "slack.com/services/" + "T0123ABCD/B0123ABCD/" + "f".repeat(24)],
+    ["JSON Web Token", "ey" + "J" + "a".repeat(12) + ".ey" + "J" + "b".repeat(12) + "." + "c".repeat(12)],
+  ];
+
+  it.each(keyCases)("flags a %s without echoing its value", async (name, secret) => {
+    dir = await mkdtemp(join(tmpdir(), "ai-sec-"));
+    await writeFile(join(dir, "leak.txt"), `value ${secret}\n`);
+
+    const findings = await runSecretScan(dir);
+
+    expect(findings.map((f) => f.title).join(" ")).toContain(name);
+    for (const f of findings) {
+      expect(f.description).not.toContain(secret);
+      expect(f.title).not.toContain(secret);
+    }
+  });
+
+  it("does not flag short or unrelated sk- strings", async () => {
+    dir = await mkdtemp(join(tmpdir(), "ai-sec-"));
+    await writeFile(join(dir, "ok.txt"), "sk-learn task-force sk-short\n");
+
+    expect(await runSecretScan(dir)).toHaveLength(0);
+  });
+
   it("skips binary files", async () => {
     dir = await mkdtemp(join(tmpdir(), "ai-sec-"));
     await writeFile(join(dir, "blob.bin"), Buffer.concat([Buffer.from([0, 1, 2]), Buffer.from(FAKE_AWS_KEY)]));
