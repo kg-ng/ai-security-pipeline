@@ -33,13 +33,21 @@ const SECRET_PATTERNS: SecretPattern[] = [
   {
     key: "openai-api-key",
     name: "OpenAI API Key",
-    regex: /\bsk-(?:(?:proj|svcacct|admin)-[A-Za-z0-9_-]{40}|[A-Za-z0-9]{20}T3BlbkFJ[A-Za-z0-9]{20})/g,
+    // Legacy keys: sk- plus 48 alphanumerics (no "-", so Anthropic sk-ant- keys are not matched here).
+    regex: /\bsk-(?:(?:proj|svcacct|admin)-[A-Za-z0-9_-]{40}|[A-Za-z0-9]{20}T3BlbkFJ[A-Za-z0-9]{20}|[A-Za-z0-9]{48}\b)/g,
     severity: "critical",
   },
   { key: "anthropic-api-key", name: "Anthropic API Key", regex: /\bsk-ant-[a-z]{1,10}\d{2}-[A-Za-z0-9_-]{40}/g, severity: "critical" },
   { key: "stripe-live-key", name: "Stripe Live Secret Key", regex: /\b[rs]k_live_[A-Za-z0-9]{20}/g, severity: "critical" },
   { key: "google-api-key", name: "Google API Key", regex: /\bAIza[0-9A-Za-z_-]{35}/g, severity: "critical" },
   { key: "npm-token", name: "npm Access Token", regex: /\bnpm_[A-Za-z0-9]{36}\b/g, severity: "critical" },
+  { key: "pypi-token", name: "PyPI Token", regex: /\bpypi-AgEIcHlwaS5vcmc[A-Za-z0-9_-]{50}/g, severity: "critical" },
+  {
+    key: "slack-webhook",
+    name: "Slack Webhook URL",
+    regex: /https:\/\/hooks\.slack\.com\/services\/T[A-Z0-9]{2,32}\/B[A-Z0-9]{2,32}\/[A-Za-z0-9]{20}/g,
+    severity: "critical",
+  },
   {
     key: "jwt",
     name: "JSON Web Token",

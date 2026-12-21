@@ -33,7 +33,8 @@ export function cell(text: string): string {
     .replace(/[\\`*_[\]|~!]/g, (c) => `\\${c}`)
     .replace(/@/g, `@${ZERO_WIDTH_SPACE}`)
     .replace(/:\/\//g, `:${ZERO_WIDTH_SPACE}//`)
-    .replace(/\bwww\./gi, (m) => `${m.slice(0, 3)}${ZERO_WIDTH_SPACE}.`);
+    .replace(/\bwww\./gi, (m) => `${m.slice(0, 3)}${ZERO_WIDTH_SPACE}.`)
+    .replace(/^(\s*)#/, "$1\\#");
 }
 
 function triageSummary(findings: TriagedFinding[]): string {
