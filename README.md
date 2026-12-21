@@ -16,8 +16,10 @@ provider to be configured (it degrades gracefully to severity-based rules).
 
 - **Dependency audit** — wraps `npm audit` and normalizes results.
 - **Secret scan** — lightweight pattern-based scan for common leaked
-  credential formats (AWS keys, GitHub tokens, Slack tokens, private keys,
-  generic API key assignments).
+  credential formats (AWS keys, GitHub tokens, Slack tokens and webhooks,
+  private keys, Anthropic, OpenAI, Google, Stripe live, npm and PyPI keys,
+  JWT-looking strings, generic API key assignments). Findings report counts and
+  file names only, never the matched value.
 - **Code pattern scan** — original, in-house static analysis rules (not a
   wrapper around a third-party SAST tool) for risky JS/TS patterns: `eval()`
   / `new Function()`, command injection via interpolated `exec`/`spawn`,
@@ -29,7 +31,8 @@ provider to be configured (it degrades gracefully to severity-based rules).
 - **Markdown report** — human-readable output for terminals, CI logs, or PR
   comments.
 - **CI gate** — configurable `--fail-on <severity>` exit code for blocking
-  merges on critical findings.
+  merges on critical findings. A failed dependency audit is reported as high
+  severity, so it fails the default gate. This is deliberate (fail closed).
 
 ## Usage
 
@@ -63,13 +66,20 @@ on: [pull_request]
 
 jobs:
   ai-security-scan:
-    uses: kg-ng/ai-security-pipeline/.github/workflows/security-scan.yml@main
+    # <full-commit-sha> is a PLACEHOLDER: replace it with a real 40-character
+    # commit SHA before use. This example is not copy-paste-ready.
+    # Never pin to a branch such as @main.
+    uses: kg-ng/ai-security-pipeline/.github/workflows/security-scan.yml@<full-commit-sha>
     with:
       path: "."
       fail-on: "high"
     secrets:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
 ```
+
+A branch ref like `@main` can change under you, so a caller would run whatever code
+lands there. Pin to a full commit SHA and update it deliberately. See
+`docs/workflow-hardening.md` for the proposed hardening of the workflow itself.
 
 ## Programmatic API
 
