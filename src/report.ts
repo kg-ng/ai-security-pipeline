@@ -10,7 +10,27 @@ const SEVERITY_EMOJI: Record<TriagedFinding["severity"], string> = {
 
 /** Finding fields can come from scanned file names or LLM output; keep them inside one table cell. */
 function cell(text: string): string {
-  return text.replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+  return neutralize(text).replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+}
+
+/**
+ * Makes untrusted text inert in a PR comment: no pings, links, images, HTML or headings.
+ * A zero-width space after "@" stops mentions; markup characters become entities.
+ */
+function neutralize(text: string): string {
+  return text
+    .replace(/\\/g, "\\\\")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/@/g, "@\u200B")
+    .replace(/!\[/g, "!&#91;")
+    .replace(/\[/g, "&#91;")
+    .replace(/\]/g, "&#93;")
+    .replace(/`/g, "&#96;")
+    .replace(/\b(https?|ftp):\/\//gi, "$1&#58;//")
+    .replace(/\bwww\./gi, "www&#46;")
+    .replace(/(^|\s)#/g, "$1&#35;");
 }
 
 /** Renders triaged findings as a Markdown report suitable for a PR comment or CI artifact. */

@@ -30,8 +30,8 @@ interface NpmAuditReport {
 
 /**
  * A scan that could not run must not look like a clean scan. This surfaces the
- * failure in the report (medium: visible, but does not block unless the caller
- * lowers `--fail-on`), instead of returning an empty list that reads as "no findings".
+ * failure in the report (high: it blocks when the caller sets `--fail-on high`
+ * or lower), instead of returning an empty list that reads as "no findings".
  */
 function auditUnavailable(reason: string): Finding[] {
   return [
@@ -39,8 +39,8 @@ function auditUnavailable(reason: string): Finding[] {
       id: "dep-audit-unavailable",
       source: "dependency-audit",
       title: "Dependency audit could not run",
-      description: `${reason} Vulnerable dependencies were NOT checked.`,
-      severity: "medium",
+      description: `${reason} Nothing was checked: vulnerable dependencies were NOT checked.`,
+      severity: "high",
       location: "package.json",
     },
   ];

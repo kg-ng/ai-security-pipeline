@@ -26,5 +26,7 @@ describe("runDependencyAudit", () => {
     expect(findings).toHaveLength(1);
     expect(findings[0].id).toBe("dep-audit-unavailable");
     expect(findings[0].description).toContain("NOT checked");
+    expect(findings[0].description).toContain("Nothing was checked");
+    expect(findings[0].severity).toBe("high");
   });
 });

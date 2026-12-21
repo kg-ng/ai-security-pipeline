@@ -14,6 +14,16 @@ const SECRET_PATTERNS: Array<{ name: string; regex: RegExp }> = [
   { name: "Generic Private Key", regex: /-----BEGIN (?:RSA|EC|OPENSSH|PGP) PRIVATE KEY-----/g },
   { name: "GitHub Token", regex: /gh[pousr]_[A-Za-z0-9]{36,}/g },
   { name: "Slack Token", regex: /xox[baprs]-[A-Za-z0-9-]{10,}/g },
+  { name: "Anthropic API Key", regex: /sk-ant-(?:api|admin)\d{2}-[A-Za-z0-9_-]{80,}/g },
+  // sk-proj- keys contain "-" and "_"; legacy keys are sk- plus 48 alphanumerics. Anthropic keys
+  // start "sk-ant-" and are matched above, so the legacy shape requires no "-" after "sk-".
+  { name: "OpenAI API Key", regex: /sk-proj-[A-Za-z0-9_-]{40,}|\bsk-[A-Za-z0-9]{48}\b/g },
+  { name: "Google API Key", regex: /AIza[0-9A-Za-z_-]{35}/g },
+  { name: "Stripe Live Key", regex: /\b[sr]k_live_[0-9A-Za-z]{24,}/g },
+  { name: "npm Token", regex: /\bnpm_[A-Za-z0-9]{36}\b/g },
+  { name: "PyPI Token", regex: /pypi-AgEIcHlwaS5vcmc[A-Za-z0-9_-]{50,}/g },
+  { name: "Slack Webhook", regex: /https:\/\/hooks\.slack\.com\/services\/T[A-Z0-9]+\/B[A-Z0-9]+\/[A-Za-z0-9]{20,}/g },
+  { name: "JWT Bearer String", regex: /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g },
   { name: "Generic API Key Assignment", regex: /(?:api[_-]?key|secret|token)\s*[:=]\s*["'][A-Za-z0-9_\-/+]{20,}["']/gi },
 ];
 
