@@ -25,6 +25,16 @@ provider to be configured (it degrades gracefully to severity-based rules).
   / `new Function()`, command injection via interpolated `exec`/`spawn`,
   disabled TLS verification, SQL built via string interpolation, weak
   hashing (MD5/SHA1), and `Math.random()` used for tokens/secrets/sessions.
+- **Agent and supply-chain checks** — static checks that never quote file content:
+  - Agent text scan: invisible or direction-control characters, and HTML
+    comments that give instructions, in `CLAUDE.md`, `AGENTS.md`, `.cursorrules`
+    and `.claude/` files.
+  - Agent config scan: over-broad permissions, risky hook commands and risky
+    MCP servers in `.claude/settings*.json` and `.mcp.json`.
+  - Install script scan: install-time scripts and git or URL dependencies in
+    `package.json`.
+  - Workflow scan: script injection, `pull_request_target` checkouts,
+    unpinned actions and missing permissions in `.github/workflows/`.
 - **AI triage** — when `OPENAI_API_KEY` is set, an LLM re-ranks findings and
   writes a concise remediation suggestion per finding. Without a key, a
   rule-based fallback still ranks by severity so the pipeline always works.
