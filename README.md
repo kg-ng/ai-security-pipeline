@@ -32,6 +32,20 @@ provider to be configured (it degrades gracefully to severity-based rules).
   interpolation (UPPERCASE keywords anywhere, or lowercase at the start of the
   template literal, so UI text like `Select an option from ${list}` is not flagged),
   weak hashing (MD5/SHA1), and `Math.random()` used for tokens/secrets/sessions. Test files, minified bundles, and comment lines are skipped.
+- **Agent text scan** — checks agent instruction files (`CLAUDE.md`, `AGENTS.md`,
+  `GEMINI.md`, `.cursorrules`, `.claude/`, Cursor rules) for invisible or
+  direction-control characters and HTML comments that give orders to an agent.
+  File content is never quoted.
+- **Agent config scan** — checks `.claude/settings*.json` and MCP server files
+  (`.mcp.json`) for unrestricted shell permissions, curl/rm allow entries, hooks that
+  fetch or run remote code, unpinned MCP packages, remote or plain-http MCP URLs, and
+  hardcoded credential-like env values. Values are never echoed.
+- **Install script scan** — checks `package.json` files for install-time scripts
+  (`preinstall`, `install`, `postinstall`, `prepare`, `prepublish`) and dependencies
+  fetched from a git or URL source. Script text is never echoed.
+- **Workflow scan** — checks GitHub Actions workflows for untrusted expressions in
+  `run` steps or AI action inputs, `pull_request_target` with a pull request checkout,
+  actions not pinned to a commit SHA, and a missing top-level `permissions` key.
 - **AI triage** — when `OPENAI_API_KEY` is set, an LLM re-ranks findings and
   writes a concise remediation suggestion per finding (model: `AI_SECURITY_MODEL`,
   default `gpt-4o-mini`; any OpenAI-compatible endpoint via `OPENAI_BASE_URL`).

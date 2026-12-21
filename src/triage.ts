@@ -17,6 +17,10 @@ const DEFAULT_RECOMMENDATION: Record<Finding["source"], string> = {
   "dependency-audit": "Upgrade the vulnerable dependency (e.g. `npm audit fix`) and re-scan.",
   "secret-scan": "Rotate the exposed credential immediately and remove it from git history.",
   "code-pattern-scan": "Review and remediate the flagged code pattern before merging.",
+  "agent-text-scan": "Remove the hidden or instruction-like content from the agent instruction file.",
+  "agent-config-scan": "Tighten the agent configuration: narrow permissions, pin packages, keep credentials out of the file.",
+  "install-script-scan": "Review the install script and remove anything that fetches or runs remote code.",
+  "workflow-scan": "Harden the workflow: pin actions, limit permissions and do not run untrusted code with secrets.",
 };
 
 /** Schema for one LLM triage entry — guards against malformed or hallucinated output. */

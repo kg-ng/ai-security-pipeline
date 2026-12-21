@@ -3,7 +3,14 @@ export type Severity = "critical" | "high" | "medium" | "low" | "info";
 export interface Finding {
   /** Stable identifier (no line numbers), usable in a `.ai-security-ignore` file. */
   id: string;
-  source: "dependency-audit" | "secret-scan" | "code-pattern-scan";
+  source:
+    | "dependency-audit"
+    | "secret-scan"
+    | "code-pattern-scan"
+    | "agent-text-scan"
+    | "agent-config-scan"
+    | "install-script-scan"
+    | "workflow-scan";
   /** Identifies the rule/check that produced the finding (used for SARIF rule ids). */
   ruleId?: string;
   title: string;

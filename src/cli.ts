@@ -6,6 +6,10 @@ import { join, resolve } from "node:path";
 import { runDependencyAudit } from "./scanners/dependencyAudit.js";
 import { runSecretScan } from "./scanners/secretScan.js";
 import { runCodePatternScan } from "./scanners/codePatternScan.js";
+import { runAgentTextScan } from "./scanners/agentTextScan.js";
+import { runAgentConfigScan } from "./scanners/agentConfigScan.js";
+import { runInstallScriptScan } from "./scanners/installScriptScan.js";
+import { runWorkflowScan } from "./scanners/workflowScan.js";
 import { listProjectFiles } from "./scanners/files.js";
 import { triageFindings } from "./triage.js";
 import { renderMarkdownReport } from "./report.js";
@@ -57,15 +61,27 @@ program
     const cwd = resolve(opts.path);
 
     const files = await listProjectFiles(cwd);
-    const [dependencyFindings, secretFindings, codePatternFindings] = await Promise.all([
+    const [dependencyFindings, secretFindings, codePatternFindings, agentTextFindings, agentConfigFindings, installScriptFindings, workflowFindings] = await Promise.all([
       runDependencyAudit(cwd, { omitDev: opts.omitDev }),
       runSecretScan(cwd, { files }),
       runCodePatternScan(cwd, { files }),
+      runAgentTextScan(cwd, { files }),
+      runAgentConfigScan(cwd, { files }),
+      runInstallScriptScan(cwd, { files }),
+      runWorkflowScan(cwd, { files }),
     ]);
 
     const ignored = await loadIgnoreFile(opts.ignoreFile ? resolve(opts.ignoreFile) : join(cwd, IGNORE_FILE_NAME));
     const { kept, suppressed } = applyIgnoreList(
-      [...dependencyFindings, ...secretFindings, ...codePatternFindings],
+      [
+        ...dependencyFindings,
+        ...secretFindings,
+        ...codePatternFindings,
+        ...agentTextFindings,
+        ...agentConfigFindings,
+        ...installScriptFindings,
+        ...workflowFindings,
+      ],
       ignored,
     );
 
