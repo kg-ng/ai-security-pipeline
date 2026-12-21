@@ -5,6 +5,10 @@ import { resolve } from "node:path";
 import { runDependencyAudit } from "./scanners/dependencyAudit.js";
 import { runSecretScan } from "./scanners/secretScan.js";
 import { runCodePatternScan } from "./scanners/codePatternScan.js";
+import { runAgentTextScan } from "./scanners/agentTextScan.js";
+import { runAgentConfigScan } from "./scanners/agentConfigScan.js";
+import { runInstallScriptScan } from "./scanners/installScriptScan.js";
+import { runWorkflowScan } from "./scanners/workflowScan.js";
 import { triageFindings } from "./triage.js";
 import { renderMarkdownReport } from "./report.js";
 import { SEVERITIES, hasBlockingFinding, parseFailOn } from "./gate.js";
@@ -33,13 +37,34 @@ program
     const failOn = parseFailOn(opts.failOn);
     const cwd = resolve(opts.path);
 
-    const [dependencyFindings, secretFindings, codePatternFindings] = await Promise.all([
-      runDependencyAudit(cwd),
-      runSecretScan(cwd),
-      runCodePatternScan(cwd),
-    ]);
+    const [
+      dependencyFindings,
+      secretFindings,
+      codePatternFindings,
+      agentTextFindings,
+      agentConfigFindings,
+      installScriptFindings,
+      workflowFindings,
+    ] =
+      await Promise.all([
+        runDependencyAudit(cwd),
+        runSecretScan(cwd),
+        runCodePatternScan(cwd),
+        runAgentTextScan(cwd),
+        runAgentConfigScan(cwd),
+        runInstallScriptScan(cwd),
+        runWorkflowScan(cwd),
+      ]);
 
-    const findings = [...dependencyFindings, ...secretFindings, ...codePatternFindings];
+    const findings = [
+      ...dependencyFindings,
+      ...secretFindings,
+      ...codePatternFindings,
+      ...agentTextFindings,
+      ...agentConfigFindings,
+      ...installScriptFindings,
+      ...workflowFindings,
+    ];
     const triaged = await triageFindings(findings);
     const report = renderMarkdownReport(triaged, new Date().toISOString());
 
